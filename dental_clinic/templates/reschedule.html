@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Перенос записи</h2>
+<p>Текущая запись: {{ appointment.time_slot.date }} {{ appointment.time_slot.start_time }}, врач {{ appointment.time_slot.doctor.name }}</p>
+<form method="post">
+    <div class="row">
+        {% for s in slots %}
+        <div class="col-md-3 mb-2">
+            <button type="submit" name="slot_id" value="{{ s.id }}" class="btn btn-outline-primary w-100">{{ s.date }} {{ s.start_time }}</button>
+        </div>
+        {% endfor %}
+    </div>
+</form>
+<a href="{{ url_for('main.my_appointments') }}" class="btn btn-secondary mt-2">Отмена</a>
+{% endblock %}

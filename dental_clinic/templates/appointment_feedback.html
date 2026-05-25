@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Оценить приём</h2>
+<p>Врач: {{ appointment.time_slot.doctor.name }}, дата: {{ appointment.time_slot.date }}</p>
+<form method="post"><div class="mb-3"><select name="rating" class="form-select"><option value="5">5</option><option value="4">4</option><option value="3">3</option><option value="2">2</option><option value="1">1</option></select></div><div class="mb-3"><textarea name="comment" class="form-control" rows="3" placeholder="Комментарий"></textarea></div><button type="submit" class="btn btn-primary">Отправить</button></form>
+{% endblock %}

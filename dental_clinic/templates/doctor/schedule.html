@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Моё расписание ({{ doctor.name }})</h2>
+    <a href="{{ url_for('doctor.stats') }}" class="btn btn-info">Моя статистика</a>
+</div>
+{% for slot in slots %}
+<div class="card mb-2">
+    <div class="card-body">
+        <h5>{{ slot.date }} {{ slot.start_time }} - {{ slot.end_time }}</h5>
+        {% if slot.appointment %}
+            <p><strong>Пациент:</strong> {{ slot.appointment.patient.full_name }}</p>
+            <p><strong>Услуга:</strong> {{ slot.appointment.service }}</p>
+            {% if slot.appointment.status == 'scheduled' %}
+                <form method="post" action="{{ url_for('doctor.complete_appointment', appointment_id=slot.appointment.id) }}">
+                    <div class="row g-2">
+                        <div class="col-auto"><input type="number" name="actual_wait_time" class="form-control" placeholder="Время ожидания (мин)" required></div>
+                        <div class="col-auto"><button type="submit" name="action" value="completed" class="btn btn-success">Принят</button></div>
+                        <div class="col-auto"><button type="submit" name="action" value="no_show" class="btn btn-danger" onclick="return confirm('Отметить как неявку?')">Не явился</button></div>
+                    </div>
+                </form>
+            {% else %}
+                <span class="badge bg-secondary">{{ slot.appointment.status }}</span>
+            {% endif %}
+        {% else %}
+            <span class="badge bg-info">Свободно</span>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

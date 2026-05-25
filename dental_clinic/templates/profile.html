@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Мой профиль</h2>
+<form method="post"><div class="mb-3"><label>ФИО</label><input type="text" name="full_name" class="form-control" value="{{ current_user.full_name }}" required></div><div class="mb-3"><label>Email</label><input type="email" class="form-control" value="{{ current_user.email }}" disabled></div><div class="mb-3"><label>Телефон</label><input type="text" name="phone" class="form-control" value="{{ current_user.phone }}"></div><button type="submit" class="btn btn-primary">Сохранить</button></form>
+{% endblock %}

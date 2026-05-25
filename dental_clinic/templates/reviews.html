@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="hero">
+    <h1>Отзывы пациентов</h1>
+    <p class="lead">Что говорят о нас те, кто уже доверил нам свою улыбку</p>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6 mx-auto">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4>Оставить отзыв</h4>
+                {% if current_user.is_authenticated %}
+                <form method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Оценка</label>
+                        <select name="rating" class="form-select" required>
+                            <option value="5">5 – Отлично</option>
+                            <option value="4">4 – Хорошо</option>
+                            <option value="3">3 – Удовлетворительно</option>
+                            <option value="2">2 – Плохо</option>
+                            <option value="1">1 – Ужасно</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Комментарий</label>
+                        <textarea name="comment" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Отправить отзыв</button>
+                </form>
+                {% else %}
+                <p>Авторизуйтесь, чтобы оставить отзыв. <a href="{{ url_for('auth.login') }}">Войти</a></p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<h3 class="mt-4">Отзывы пациентов</h3>
+<div class="row">
+    {% for rev in reviews %}
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-warning">
+                    {% for i in range(rev.rating) %}★{% endfor %}{% for i in range(5-rev.rating) %}☆{% endfor %}
+                </div>
+                <p class="mt-2">{{ rev.comment }}</p>
+                <small class="text-muted">{{ rev.author.full_name }}, {{ rev.created_at.strftime('%d.%m.%Y') }}</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

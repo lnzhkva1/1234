@@ -1,0 +1,201 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Аналитика загрузки</h2>
+    <button class="btn btn-success" id="exportCSV"><i class="bi bi-download"></i> Экспорт в CSV</button>
+</div>
+
+<!-- Фильтр по дате -->
+<form method="get" class="row g-2 mb-4 p-3 bg-light rounded shadow-sm">
+    <div class="col-md-4">
+        <label class="form-label">С</label>
+        <input type="date" name="start_date" value="{{ start_date }}" class="form-control">
+    </div>
+    <div class="col-md-4">
+        <label class="form-label">По</label>
+        <input type="date" name="end_date" value="{{ end_date }}" class="form-control">
+    </div>
+    <div class="col-md-2 align-self-end">
+        <button type="submit" class="btn btn-primary w-100">Показать</button>
+    </div>
+</form>
+
+<!-- Круговая диаграмма -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-pie-chart"></i> Распределение записей по отделениям</h5>
+    </div>
+    <div class="card-body">
+        <canvas id="deptPieChart" width="400" height="250" style="max-width: 400px; margin: 0 auto; display: block;"></canvas>
+        <div id="noDataMessage" class="text-center text-muted" style="display: none;">Нет данных для отображения</div>
+    </div>
+</div>
+
+<!-- Рейтинг врачей по загрузке -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0"><i class="bi bi-trophy"></i> Рейтинг загрузки врачей</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover" id="ratingTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Врач</th>
+                        <th>Отделение</th>
+                        <th>Загрузка (%)</th>
+                        <th>Ср. ожидание (дни)</th>
+                        <th>Неявки (%)</th>
+                        <th>Ср. длительность (мин)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set all_doctors = [] %}
+                    {% for dep_name, stats in data.items() %}
+                        {% for s in stats %}
+                            {% set _ = all_doctors.append({
+                                'name': s.doctor.name,
+                                'department': dep_name,
+                                'load': s.load,
+                                'wait_days': s.wait_days,
+                                'no_show_rate': s.no_show_rate,
+                                'avg_duration': s.avg_duration
+                            }) %}
+                        {% endfor %}
+                    {% endfor %}
+                    {% set sorted = all_doctors|sort(attribute='load', reverse=True) %}
+                    {% for doc in sorted %}
+                    <tr>
+                        <td>{{ loop.index }}</div>
+                        <td><strong>{{ doc.name }}</strong></div>
+                        <td>{{ doc.department }}</div>
+                        <td>
+                            <div class="progress" style="height: 20px;">
+                                <div class="progress-bar {% if doc.load > 80 %}bg-danger{% elif doc.load > 60 %}bg-warning{% else %}bg-success{% endif %}"
+                                     role="progressbar" style="width: {{ doc.load }}%;"
+                                     aria-valuenow="{{ doc.load }}" aria-valuemin="0" aria-valuemax="100">
+                                    {{ doc.load }}%
+                                </div>
+                            </div>
+                        </div>
+                        <td>{{ doc.wait_days if doc.wait_days else '—' }}</div>
+                        <td>{{ doc.no_show_rate }}%</div>
+                        <td>{{ doc.avg_duration if doc.avg_duration else '—' }}</div>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Рекомендации -->
+<div class="card mb-4 shadow-sm">
+    <div class="card-header bg-warning text-dark">
+        <h5 class="mb-0"><i class="bi bi-lightbulb"></i> Рекомендации</h5>
+    </div>
+    <div class="card-body">
+        <ul class="list-group list-group-flush">
+            {% set rec_count = 0 %}
+            {% for doc in all_doctors %}
+                {% if doc.load > 80 %}
+                    <li class="list-group-item list-group-item-danger">
+                        <strong>{{ doc.name }}</strong> ({{ doc.department }}) – загрузка {{ doc.load }}%. Добавьте слоты или перераспределите пациентов.
+                    </li>
+                    {% set rec_count = rec_count + 1 %}
+                {% elif doc.load < 30 %}
+                    <li class="list-group-item list-group-item-warning">
+                        <strong>{{ doc.name }}</strong> ({{ doc.department }}) – загрузка {{ doc.load }}%. Оптимизируйте расписание или проведите маркетинг.
+                    </li>
+                    {% set rec_count = rec_count + 1 %}
+                {% endif %}
+                {% if doc.wait_days and doc.wait_days > 5 %}
+                    <li class="list-group-item list-group-item-info">
+                        <strong>{{ doc.name }}</strong> – время ожидания {{ doc.wait_days }} дней (>5). Увеличьте количество слотов.
+                    </li>
+                    {% set rec_count = rec_count + 1 %}
+                {% endif %}
+                {% if doc.no_show_rate > 10 %}
+                    <li class="list-group-item list-group-item-secondary">
+                        <strong>{{ doc.name }}</strong> – неявки {{ doc.no_show_rate }}%. Усильте напоминания.
+                    </li>
+                    {% set rec_count = rec_count + 1 %}
+                {% endif %}
+            {% endfor %}
+            {% if rec_count == 0 %}
+                <li class="list-group-item text-success">✅ Все показатели в норме. Рекомендаций нет.</li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    (function() {
+        // Сбор данных для круговой диаграммы
+        var pieData = {};
+        {% for dep_name, stats in data.items() %}
+            var deptTotal = 0;
+            {% for stat in stats %}
+                deptTotal += {{ stat.booked_slots|default(0) }};
+            {% endfor %}
+            if (deptTotal > 0) {
+                pieData["{{ dep_name }}"] = deptTotal;
+            }
+        {% endfor %}
+
+        var labels = Object.keys(pieData);
+        var values = Object.values(pieData);
+        var canvas = document.getElementById('deptPieChart');
+        var noDataMsg = document.getElementById('noDataMessage');
+
+        if (labels.length === 0) {
+            if (canvas) canvas.style.display = 'none';
+            if (noDataMsg) noDataMsg.style.display = 'block';
+        } else {
+            if (canvas) canvas.style.display = 'block';
+            if (noDataMsg) noDataMsg.style.display = 'none';
+            if (typeof Chart !== 'undefined') {
+                new Chart(canvas.getContext('2d'), {
+                    type: 'pie',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            data: values,
+                            backgroundColor: ['#0a5c8e', '#2c7cb6', '#4a6a8b', '#e6a017', '#2b7a4b', '#d9534f'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: { position: 'bottom' },
+                            tooltip: { callbacks: { label: function(ctx) { return ctx.label + ': ' + ctx.raw + ' записей'; } } }
+                        }
+                    }
+                });
+            } else {
+                console.error('Chart.js не загружен');
+            }
+        }
+
+        // Экспорт CSV
+        var exportBtn = document.getElementById('exportCSV');
+        if (exportBtn) {
+            exportBtn.addEventListener('click', function() {
+                var csv = "Отделение,Врач,Загрузка (%),Ср. ожидание (дни),Неявки (%),Ср. длительность (мин)\n";
+                {% for doc in all_doctors %}
+                    csv += "{{ doc.department }},{{ doc.name }},{{ doc.load }},{{ doc.wait_days if doc.wait_days else '-' }},{{ doc.no_show_rate }},{{ doc.avg_duration if doc.avg_duration else '-' }}\n";
+                {% endfor %}
+                var blob = new Blob([csv], {type: 'text/csv'});
+                var link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = 'analytics_{{ start_date }}_{{ end_date }}.csv';
+                link.click();
+                URL.revokeObjectURL(link.href);
+            });
+        }
+    })();
+</script>
+{% endblock %}

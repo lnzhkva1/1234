@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Управление расписаниями</h2>
+<div class="row">
+    <div class="col-md-5">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">Добавить шаблон расписания</div>
+            <div class="card-body">
+                <form method="post" action="{{ url_for('admin.add_schedule') }}">
+                    <div class="mb-2"><select name="doctor_id" class="form-select" required><option value="">Выберите врача</option>{% for d in doctors %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+                    <div class="mb-2"><select name="day_of_week" class="form-select"><option value="0">Пн</option><option value="1">Вт</option><option value="2">Ср</option><option value="3">Чт</option><option value="4">Пт</option><option value="5">Сб</option><option value="6">Вс</option></select></div>
+                    <div class="mb-2"><input type="time" name="start_time" class="form-control" required></div>
+                    <div class="mb-2"><input type="time" name="end_time" class="form-control" required></div>
+                    <div class="mb-2"><input type="time" name="break_start" class="form-control" placeholder="Перерыв с"></div>
+                    <div class="mb-2"><input type="time" name="break_end" class="form-control" placeholder="Перерыв до"></div>
+                    <div class="mb-2"><input type="number" name="slot_duration" value="30" class="form-control"></div>
+                    <button type="submit" class="btn btn-primary">Добавить расписание</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Существующие расписания</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead><tr><th>Врач</th><th>День</th><th>Время</th><th>Перерыв</th><th>Слот</th></tr></thead>
+                    <tbody>{% for s in schedules %}<td>{{ s.doctor.name }}</td><td>{{ s.day_of_week }}</td><td>{{ s.start_time }}-{{ s.end_time }}</td><td>{% if s.break_start %}{{ s.break_start }}-{{ s.break_end }}{% else %}—{% endif %}</td><td>{{ s.slot_duration }} мин</td></tr>{% endfor %}</tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card mt-3 shadow-sm">
+            <div class="card-header bg-primary text-white">Генерация слотов</div>
+            <div class="card-body">
+                <a href="{{ url_for('admin.generate_all_slots') }}" class="btn btn-warning mb-3" onclick="return confirm('Сгенерировать слоты для всех врачей на 30 дней? Это может занять время.')">Сгенерировать слоты для ВСЕХ врачей (30 дней)</a>
+                <ul class="list-group">
+                    {% for doc in doctors %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        {{ doc.name }}
+                        <a href="{{ url_for('admin.generate_slots', doctor_id=doc.id) }}" class="btn btn-sm btn-secondary">Сгенерировать слоты (30 дней)</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

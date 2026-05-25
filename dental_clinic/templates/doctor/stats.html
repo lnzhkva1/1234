@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Моя статистика ({{ doctor.name }})</h2>
+<div class="row g-4 mb-4"><div class="col-md-3"><div class="stat-card"><div class="stat-number">{{ stats.load }}%</div><div>Загрузка</div></div></div><div class="col-md-3"><div class="stat-card"><div class="stat-number">{{ stats.total_patients }}</div><div>Пациентов (30 дн.)</div></div></div><div class="col-md-3"><div class="stat-card"><div class="stat-number">{{ stats.avg_duration if stats.avg_duration else '-' }} мин</div><div>Средняя длительность</div></div></div><div class="col-md-3"><div class="stat-card"><div class="stat-number">{{ stats.no_show }}%</div><div>Неявки</div></div></div></div>
+<a href="{{ url_for('doctor.schedule') }}" class="btn btn-secondary">Вернуться к расписанию</a>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Все отзывы (модерация)</h2>
+<table class="table"><thead><tr><th>Пациент</th><th>Рейтинг</th><th>Комментарий</th><th>Дата</th><th>Статус</th><th>Действия</th></tr></thead><tbody>{% for r in reviews %}<tr><td>{{ r.author.full_name }}</td><td>{{ r.rating }}★</td><td>{{ r.comment }}</td><td>{{ r.created_at.strftime('%d.%m.%Y') }}</td><td>{% if r.is_approved %}Одобрен{% else %}На модерации{% endif %}</td><td>{% if not r.is_approved %}<a href="{{ url_for('admin.approve_review', id=r.id) }}" class="btn btn-sm btn-success">Одобрить</a>{% endif %}<a href="{{ url_for('admin.delete_review', id=r.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Удалить?')">Удалить</a></td></tr>{% endfor %}</tbody></table>
+{% endblock %}

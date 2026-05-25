@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="text-center mb-4">Наши врачи</h2>
+<div class="row g-4">
+    {% for doctor in doctors %}
+    <div class="col-md-4">
+        <div class="card h-100 text-center shadow-sm">
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='images/doctor' + doctor.id|string + '.jpg') }}"
+                     alt="{{ doctor.name }}"
+                     class="doctor-avatar mb-3"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/150?text=Нет+фото'">
+                <h4>{{ doctor.name }}</h4>
+                <p class="text-muted">{{ doctor.specialty }}</p>
+                <p><i class="bi bi-door-closed"></i> Кабинет {{ doctor.room }}</p>
+
+                {# Показываем рейтинг только если есть одобренные отзывы #}
+                {% set total_rating = namespace(value=0) %}
+                {% set count = namespace(value=0) %}
+                {% for review in doctor.reviews if review.is_approved %}
+                    {% set total_rating.value = total_rating.value + review.rating %}
+                    {% set count.value = count.value + 1 %}
+                {% endfor %}
+                {% if count.value > 0 %}
+                    {% set avg = (total_rating.value / count.value)|round(1) %}
+                    <div class="text-warning mb-2">
+                        {% for i in range(avg|int) %}★{% endfor %}{% for i in range(5 - avg|int) %}☆{% endfor %}
+                        <span class="text-muted">({{ avg }})</span>
+                    </div>
+                {% endif %}
+
+                <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary">Записаться</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Панель заведующего: {{ department.name }}</h2>
+<form method="get" class="row g-2 mb-3"><div class="col-auto"><input type="date" name="start_date" value="{{ start_date }}"></div><div class="col-auto"><input type="date" name="end_date" value="{{ end_date }}"></div><div class="col-auto"><button class="btn btn-primary">Показать</button></div></form>
+<h3>Статистика врачей</h3>
+<table class="table"><thead><tr><th>Врач</th><th>Загрузка %</th><th>Ср. ожидание (дни)</th><th>Неявки %</th><th>Ср. длительность (мин)</th><th>Перегрузка</th></tr></thead>
+<tbody>{% for s in stats %}<tr><td>{{ s.doctor.name }}</td><td>{{ s.load }}</td><td>{{ s.wait_days if s.wait_days else '-' }}</td><td>{{ s.no_show_rate }}</td><td>{{ s.avg_duration if s.avg_duration else '-' }}</td><td>{% if s.overloaded %}⚠️{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+<h4>Рекомендации</h4><ul class="list-group">{% for rec in recommendations %}<li class="list-group-item">{{ rec }}</li>{% endfor %}</ul>
+<!-- тепловая карта опущена для краткости -->
+{% endblock %}

@@ -1,0 +1,325 @@
+/* =====================================================
+   ДЕНТАЛ СЕРВИС – Премиальный современный дизайн
+   ===================================================== */
+
+/* ---------- Переменные ---------- */
+:root {
+    --primary: #0a5c8e;
+    --primary-dark: #084e77;
+    --primary-light: #2c7cb6;
+    --secondary: #4a6a8b;
+    --accent: #e6a017;
+    --success: #2b7a4b;
+    --danger: #d9534f;
+    --light-bg: #f8faff;
+    --white: #ffffff;
+    --dark: #1e2a3e;
+    --gray: #6c757d;
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 16px 32px rgba(0, 0, 0, 0.12);
+    --radius-sm: 0.5rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.5rem;
+    --transition: all 0.25s ease;
+}
+
+/* ---------- Глобальные стили ---------- */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #f5f9ff 0%, #eef2f7 100%);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1280px;
+}
+
+/* ---------- Навигация (стикер, градиент) ---------- */
+.navbar {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark)) !important;
+    backdrop-filter: blur(4px);
+    box-shadow: var(--shadow-md);
+    padding: 0.8rem 0;
+}
+
+.navbar-brand {
+    font-weight: 700;
+    font-size: 1.6rem;
+    letter-spacing: -0.3px;
+}
+
+.nav-link {
+    font-weight: 500;
+    border-radius: 2rem;
+    margin: 0 0.2rem;
+    transition: var(--transition);
+}
+
+.nav-link:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    transform: translateY(-2px);
+}
+
+/* ---------- Карточки ---------- */
+.card {
+    border: none;
+    border-radius: var(--radius-lg);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    overflow: hidden;
+}
+
+.card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-md);
+}
+
+.card-header {
+    background: linear-gradient(135deg, var(--primary-light), var(--primary));
+    color: white;
+    font-weight: 600;
+    border-bottom: none;
+    padding: 1rem 1.5rem;
+}
+
+/* ---------- Кнопки ---------- */
+.btn {
+    border-radius: 2rem;
+    padding: 0.55rem 1.5rem;
+    font-weight: 500;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    border: none;
+    box-shadow: 0 2px 6px rgba(10, 92, 142, 0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 14px rgba(10, 92, 142, 0.4);
+    filter: brightness(1.02);
+}
+
+.btn-outline-success {
+    border-width: 2px;
+    border-radius: 2rem;
+    font-weight: 600;
+}
+
+.btn-outline-success:hover {
+    transform: scale(1.02);
+    box-shadow: 0 4px 12px rgba(43, 122, 75, 0.25);
+}
+
+/* ---------- Таблицы (премиум) ---------- */
+.table {
+    background: var(--white);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 2rem;
+}
+
+.table thead th {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    font-weight: 600;
+    border-bottom: none;
+    padding: 1rem 0.75rem;
+}
+
+.table tbody tr {
+    transition: var(--transition);
+}
+
+.table tbody tr:hover {
+    background-color: #f1f9ff;
+    transform: scale(1.01);
+}
+
+/* ---------- Формы ---------- */
+.form-control, .form-select {
+    border-radius: var(--radius-md);
+    border: 1px solid #e2e8f0;
+    padding: 0.7rem 1rem;
+    transition: var(--transition);
+    background-color: var(--white);
+}
+
+.form-control:focus, .form-select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(10, 92, 142, 0.1);
+    outline: none;
+}
+
+/* ---------- Уведомления (flash) ---------- */
+.alert {
+    border-radius: var(--radius-md);
+    border-left: 5px solid;
+    animation: slideIn 0.3s ease;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(8px);
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ---------- Тепловая карта ---------- */
+.heatmap-cell {
+    transition: all 0.2s;
+    cursor: help;
+    font-weight: 600;
+    border-radius: 6px;
+}
+
+.heatmap-cell:hover {
+    transform: scale(1.05);
+    filter: brightness(0.95);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Карточки статистики (админка) ---------- */
+.stat-card {
+    background: var(--white);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+    transition: var(--transition);
+    border-bottom: 4px solid var(--primary);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-md);
+}
+
+.stat-number {
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--primary);
+    line-height: 1.2;
+}
+
+/* ---------- Адаптивность (мобильные) ---------- */
+@media (max-width: 768px) {
+    .container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    .navbar-brand {
+        font-size: 1.3rem;
+    }
+    .btn {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
+    .stat-number {
+        font-size: 1.8rem;
+    }
+    .card-deck .col-md-4 {
+        margin-bottom: 1rem;
+    }
+}
+
+/* ---------- Герой-секция (главная) ---------- */
+.hero {
+    background: linear-gradient(120deg, #eef2ff, #ffffff);
+    border-radius: var(--radius-lg);
+    padding: 3rem 2rem;
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.hero h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* ---------- Подвал ---------- */
+footer {
+    background: var(--dark);
+    color: #cbd5e1;
+    padding: 2rem 0;
+    margin-top: 3rem;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+
+footer a {
+    color: #94a3b8;
+    transition: var(--transition);
+}
+
+footer a:hover {
+    color: white;
+    text-decoration: none;
+}
+
+/* ---------- Дополнительные утилиты ---------- */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+}
+
+.text-accent {
+    color: var(--accent);
+}
+
+.rounded-xl {
+    border-radius: var(--radius-lg);
+}
+
+.shadow-hover {
+    transition: var(--transition);
+}
+
+.shadow-hover:hover {
+    box-shadow: var(--shadow-md);
+}
+
+/* ---------- Анимация для градиента кнопок ---------- */
+.btn-glow {
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-glow::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -60%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, rgba(255,255,255,0) 80%);
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.btn-glow:hover::after {
+    opacity: 1;
+}

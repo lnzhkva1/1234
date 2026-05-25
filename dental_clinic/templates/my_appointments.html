@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Мои записи</h2>
+<table class="table table-hover shadow-sm">
+    <thead class="table-primary">
+        <tr><th>Дата</th><th>Время</th><th>Врач</th><th>Услуга</th><th>Статус</th><th>Действия</th></tr>
+    </thead>
+    <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.time_slot.date }}</td>
+            <td>{{ a.time_slot.start_time }}</td>
+            <td>{{ a.time_slot.doctor.name }}</td>
+            <td>{{ a.service }}</td>
+            <td><span class="badge bg-success">{{ a.status }}</span></td>
+            <td>
+                {% if a.status == 'scheduled' and a.time_slot.date >= current_date %}
+                <a href="{{ url_for('main.cancel_appointment', appointment_id=a.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Отменить запись?')">Отменить</a>
+                <a href="{{ url_for('main.reschedule_appointment', appointment_id=a.id) }}" class="btn btn-sm btn-warning">Перенести</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+<tr>
+{% endblock %}

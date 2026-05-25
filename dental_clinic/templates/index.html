@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Герой-секция с фоновым изображением -->
+<div class="hero">
+    <div class="container">
+        <h1>Дентал Сервис</h1>
+        <p class="lead">Современная стоматология с заботой о вашей улыбке. Записывайтесь онлайн 24/7.</p>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-success btn-lg">Записаться</a>
+        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg">Войти</a>
+    </div>
+</div>
+
+<!-- Краткая информация о клинике -->
+<div class="row mb-5">
+    <div class="col-lg-8 mx-auto text-center">
+        <p class="fs-5">«Дентал Сервис» — это современная многопрофильная клиника, где работают опытные врачи, используется цифровое оборудование и применяются передовые методики лечения. Мы заботимся о вашем комфорте и здоровье.</p>
+    </div>
+</div>
+
+<!-- Преимущества (6 карточек) -->
+<h2 class="text-center mb-4">Почему выбирают нас</h2>
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-calendar-check fs-1 text-primary"></i>
+                <h3 class="mt-3">Онлайн-запись 24/7</h3>
+                <p>Выберите врача и удобное время – запись займёт минуту. Работаем без выходных.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-person-badge fs-1 text-primary"></i>
+                <h3 class="mt-3">Квалифицированные специалисты</h3>
+                <p>В нашей команде – кандидаты наук, врачи высшей категории, средний стаж 10+ лет.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-graph-up fs-1 text-primary"></i>
+                <h3 class="mt-3">Современное оборудование</h3>
+                <p>Микроскопы, 3D-томограф, интраоральные камеры, лазеры – точная диагностика и лечение.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-shield-check fs-1 text-primary"></i>
+                <h3 class="mt-3">Гарантия качества</h3>
+                <p>Используем только сертифицированные материалы, даём гарантию на все виды работ.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-credit-card fs-1 text-primary"></i>
+                <h3 class="mt-3">Доступные цены</h3>
+                <p>Прозрачное ценообразование, акции, скидки для постоянных пациентов, рассрочка.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <i class="bi bi-chat-dots fs-1 text-primary"></i>
+                <h3 class="mt-3">Забота о пациентах</h3>
+                <p>Ценим ваше время, напоминаем о визите, помогаем составить удобный план лечения.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Врачи (первые 3) -->
+<h2 class="text-center mb-4">Наши ведущие специалисты</h2>
+<div class="row g-4 mb-5">
+    {% for doc in doctors %}
+    <div class="col-md-4">
+        <div class="card h-100 text-center border-0 shadow-sm">
+            <div class="card-body">
+                <img src="{{ url_for('static', filename='images/doctor' + doc.id|string + '.jpg') }}"
+                     alt="{{ doc.name }}"
+                     class="doctor-avatar mb-3"
+                     onerror="this.onerror=null; this.src='https://via.placeholder.com/140?text=Нет+фото'">
+                <h4>{{ doc.name }}</h4>
+                <p class="text-muted">{{ doc.specialty }}</p>
+                <p><i class="bi bi-door-closed"></i> Кабинет {{ doc.room }}</p>
+                <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-primary">Записаться</a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="text-center mb-5">
+    <a href="{{ url_for('main.doctors_list') }}" class="btn btn-outline-primary">Все врачи →</a>
+</div>
+
+<!-- Статистика клиники -->
+<div class="row bg-primary text-white rounded-4 p-4 mb-5 text-center">
+    <div class="col-md-3">
+        <div class="fs-1 fw-bold">10+</div>
+        <div>лет опыта</div>
+    </div>
+    <div class="col-md-3">
+        <div class="fs-1 fw-bold">12</div>
+        <div>врачей</div>
+    </div>
+    <div class="col-md-3">
+        <div class="fs-1 fw-bold">5000+</div>
+        <div>благодарных пациентов</div>
+    </div>
+    <div class="col-md-3">
+        <div class="fs-1 fw-bold">24/7</div>
+        <div>онлайн-запись</div>
+    </div>
+</div>
+
+<!-- Отзывы пациентов -->
+<h2 class="text-center mb-4">Что говорят пациенты</h2>
+<div class="row g-4 mb-5">
+    {% for rev in reviews %}
+    <div class="col-md-4">
+        <div class="review-card h-100">
+            <div class="review-rating">
+                {% for i in range(rev.rating) %}★{% endfor %}{% for i in range(5-rev.rating) %}☆{% endfor %}
+            </div>
+            <p class="review-text">«{{ rev.comment }}»</p>
+            <p class="review-author">{{ rev.author.full_name }}</p>
+            <small class="text-muted">{{ rev.created_at.strftime('%d.%m.%Y') }}</small>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="text-center mb-4">
+    <a href="{{ url_for('main.reviews') }}" class="btn btn-outline-secondary">Все отзывы →</a>
+</div>
+
+<!-- Призыв к записи -->
+<div class="text-center bg-light p-5 rounded-4 mb-4">
+    <h3>Готовы подарить вам здоровую улыбку?</h3>
+    <p class="lead">Запишитесь на приём уже сегодня – первый шаг к идеальным зубам.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Записаться онлайн</a>
+</div>
+{% endblock %}
