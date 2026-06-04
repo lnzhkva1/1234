@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Детальная статистика врача: {{ doctor.name }}</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Динамика приёмов по месяцам</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyChart" width="100%" height="300" style="max-height: 300px;"></canvas>
+                {% if not months %}
+                <p class="text-muted text-center">Нет данных за последние 6 месяцев.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Загрузка по дням недели</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="weekdayChart" width="100%" height="250" style="max-height: 250px;"></canvas>
+                {% if not weekday_load %}
+                <p class="text-muted text-center">Нет данных.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{{ url_for('doctor.schedule') }}" class="btn btn-secondary">Вернуться к расписанию</a>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Данные для месячной динамики
+        const months = {{ months|default([])|tojson }};
+        const completed = {{ completed|default([])|tojson }};
+        const cancelled = {{ cancelled|default([])|tojson }};
+
+        if (months.length > 0) {
+            const ctx = document.getElementById('monthlyChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        { label: 'Принято', data: completed, backgroundColor: '#2b7a4b' },
+                        { label: 'Отменено / неявки', data: cancelled, backgroundColor: '#d9534f' }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: { y: { beginAtZero: true, stepSize: 1, title: { display: true, text: 'Количество' } } },
+                    plugins: { legend: { position: 'top' } }
+                }
+            });
+        } else {
+            document.getElementById('monthlyChart').style.display = 'none';
+        }
+
+        // Данные по дням недели
+        const weekdays = {{ weekday_names|default([])|tojson }};
+        const loads = {{ weekday_load|default([])|tojson }};
+
+        if (weekdays.length > 0 && loads.length > 0) {
+            const ctx2 = document.getElementById('weekdayChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'bar',
+                data: {
+                    labels: weekdays,
+                    datasets: [{ label: 'Загрузка (%)', data: loads, backgroundColor: '#0a5c8e' }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    scales: { y: { max: 100, beginAtZero: true, title: { display: true, text: '%' } } }
+                }
+            });
+        } else {
+            document.getElementById('weekdayChart').style.display = 'none';
+        }
+    });
+</script>
+{% endblock %}

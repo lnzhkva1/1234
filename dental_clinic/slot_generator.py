@@ -4,8 +4,7 @@ from models import db, Schedule, TimeSlot
 def generate_slots_for_doctor_and_date(doctor_id, target_date):
     weekday = target_date.weekday()
     schedules = Schedule.query.filter_by(doctor_id=doctor_id, day_of_week=weekday).all()
-    if not schedules:
-        return 0
+    if not schedules: return 0
     created = 0
     for sched in schedules:
         start = datetime.strptime(sched.start_time, '%H:%M')
@@ -15,7 +14,7 @@ def generate_slots_for_doctor_and_date(doctor_id, target_date):
         break_start = datetime.strptime(sched.break_start, '%H:%M') if sched.break_start else None
         break_end = datetime.strptime(sched.break_end, '%H:%M') if sched.break_end else None
         while current + duration <= end:
-            if break_start and break_end and (current >= break_start and current < break_end):
+            if break_start and break_end and current >= break_start and current < break_end:
                 current = break_end
                 continue
             slot_start = current.strftime('%H:%M')
@@ -31,7 +30,7 @@ def generate_slots_for_doctor_and_date(doctor_id, target_date):
 def generate_slots_for_date_range(doctor_id, start_date, end_date):
     total = 0
     delta = (end_date - start_date).days
-    for i in range(delta + 1):
+    for i in range(delta+1):
         day = start_date + timedelta(days=i)
         total += generate_slots_for_doctor_and_date(doctor_id, day)
     return total

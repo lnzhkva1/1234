@@ -4,6 +4,7 @@ from datetime import datetime
 
 db = SQLAlchemy()
 
+
 class Department(db.Model):
     __tablename__ = 'departments'
     id = db.Column(db.Integer, primary_key=True)
@@ -11,6 +12,7 @@ class Department(db.Model):
     head_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=True)
     head = db.relationship('User', foreign_keys=[head_id], backref='department_headed')
     doctors = db.relationship('Doctor', backref='department', lazy=True)
+
 
 class Doctor(db.Model):
     __tablename__ = 'doctors'
@@ -23,6 +25,8 @@ class Doctor(db.Model):
     photo = db.Column(db.String(200), nullable=True)
     schedules = db.relationship('Schedule', backref='doctor', lazy=True)
     time_slots = db.relationship('TimeSlot', backref='doctor', lazy=True)
+    medical_records = db.relationship('MedicalRecord', back_populates='doctor', lazy=True)
+
 
 class User(UserMixin, db.Model):
     __tablename__ = 'users'
@@ -36,6 +40,9 @@ class User(UserMixin, db.Model):
     department_id = db.Column(db.Integer, db.ForeignKey('departments.id'), nullable=True)
     appointments = db.relationship('Appointment', backref='patient', lazy=True)
     reviews = db.relationship('Review', backref='author', lazy=True)
+    medical_records = db.relationship('MedicalRecord', foreign_keys='MedicalRecord.patient_id',
+                                      back_populates='patient_user', lazy=True)
+
 
 class Schedule(db.Model):
     __tablename__ = 'schedules'
@@ -48,6 +55,7 @@ class Schedule(db.Model):
     break_end = db.Column(db.String(5), nullable=True)
     slot_duration = db.Column(db.Integer, default=30)
 
+
 class TimeSlot(db.Model):
     __tablename__ = 'time_slots'
     id = db.Column(db.Integer, primary_key=True)
@@ -57,6 +65,7 @@ class TimeSlot(db.Model):
     end_time = db.Column(db.String(5), nullable=False)
     is_booked = db.Column(db.Boolean, default=False)
     appointment = db.relationship('Appointment', backref='time_slot', uselist=False)
+
 
 class Appointment(db.Model):
     __tablename__ = 'appointments'
@@ -68,6 +77,7 @@ class Appointment(db.Model):
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     actual_wait_time = db.Column(db.Integer, nullable=True)
 
+
 class Review(db.Model):
     __tablename__ = 'reviews'
     id = db.Column(db.Integer, primary_key=True)
@@ -76,3 +86,19 @@ class Review(db.Model):
     comment = db.Column(db.Text, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     is_approved = db.Column(db.Boolean, default=True)
+
+
+class MedicalRecord(db.Model):
+    __tablename__ = 'medical_records'
+    id = db.Column(db.Integer, primary_key=True)
+    patient_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    doctor_id = db.Column(db.Integer, db.ForeignKey('doctors.id'), nullable=False)
+    record_date = db.Column(db.DateTime, default=datetime.utcnow)
+    diagnosis = db.Column(db.Text)
+    treatment_plan = db.Column(db.Text)
+    prescription = db.Column(db.Text)
+    notes = db.Column(db.Text)
+    follow_up_date = db.Column(db.Date, nullable=True)
+
+    patient_user = db.relationship('User', foreign_keys=[patient_id], back_populates='medical_records')
+    doctor = db.relationship('Doctor', foreign_keys=[doctor_id], back_populates='medical_records')

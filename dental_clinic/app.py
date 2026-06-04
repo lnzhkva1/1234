@@ -6,6 +6,7 @@ from config import Config
 from auth import auth
 from routes import main, admin_bp, head_bp, doctor_bp
 from werkzeug.security import generate_password_hash
+import os   # добавьте, если используете os.environ
 
 app = Flask(__name__)
 app.config.from_object(Config)
@@ -28,15 +29,11 @@ app.register_blueprint(doctor_bp)
 if __name__ == '__main__':
     with app.app_context():
         db.create_all()
-        # Если нет администратора, создаём (но в SQL уже есть)
+        # Создаём админа, если нет
         if not User.query.filter_by(role='admin').first():
-            admin = User(
-                email='admin@clinic.ru',
-                full_name='Администратор',
-                password=generate_password_hash('admin123'),
-                role='admin'
-            )
+            admin = User(email='admin@clinic.ru', full_name='Администратор', password=generate_password_hash('admin123'), role='admin')
             db.session.add(admin)
             db.session.commit()
-            print("Создан администратор")
-    app.run(debug=True)
+    # Для продакшена используйте порт из окружения
+    port = int(os.environ.get('PORT', 5000))
+    app.run(debug=False, host='0.0.0.0', port=port)

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Записи к врачам отделения</h2>
+{% if appointments %}
+<table class="table table-hover shadow-sm">
+    <thead class="table-primary">
+        <tr><th>Дата</th><th>Время</th><th>Врач</th><th>Пациент</th><th>Услуга</th><th>Статус</th></tr>
+    </thead>
+    <tbody>
+        {% for a in appointments %}
+        <tr>
+            <td>{{ a.time_slot.date }}</div>
+            <td>{{ a.time_slot.start_time }}</div>
+            <td>{{ a.time_slot.doctor.name }}</div>
+            <td>{{ a.patient.full_name }}</div>
+            <td>{{ a.service }}</div>
+            <td>{{ a.status }}</div>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="text-muted">Нет записей.</p>
+{% endif %}
+<a href="{{ url_for('head.dashboard') }}" class="btn btn-secondary">Назад</a>
+{% endblock %}

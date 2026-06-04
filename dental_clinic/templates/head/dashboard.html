@@ -1,11 +1,134 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>Панель заведующего: {{ department.name }}</h2>
-<form method="get" class="row g-2 mb-3"><div class="col-auto"><input type="date" name="start_date" value="{{ start_date }}"></div><div class="col-auto"><input type="date" name="end_date" value="{{ end_date }}"></div><div class="col-auto"><button class="btn btn-primary">Показать</button></div></form>
-<h3>Статистика врачей</h3>
-<table class="table"><thead><tr><th>Врач</th><th>Загрузка %</th><th>Ср. ожидание (дни)</th><th>Неявки %</th><th>Ср. длительность (мин)</th><th>Перегрузка</th></tr></thead>
-<tbody>{% for s in stats %}<tr><td>{{ s.doctor.name }}</td><td>{{ s.load }}</td><td>{{ s.wait_days if s.wait_days else '-' }}</td><td>{{ s.no_show_rate }}</td><td>{{ s.avg_duration if s.avg_duration else '-' }}</td><td>{% if s.overloaded %}⚠️{% else %}—{% endif %}</td></tr>{% endfor %}</tbody>
-</table>
-<h4>Рекомендации</h4><ul class="list-group">{% for rec in recommendations %}<li class="list-group-item">{{ rec }}</li>{% endfor %}</ul>
-<!-- тепловая карта опущена для краткости -->
+
+<form method="get" class="row g-2 mb-4 bg-light p-3 rounded">
+    <div class="col-auto"><label>С</label><input type="date" name="start_date" value="{{ start_date }}" class="form-control"></div>
+    <div class="col-auto"><label>По</label><input type="date" name="end_date" value="{{ end_date }}" class="form-control"></div>
+    <div class="col-auto align-self-end"><button class="btn btn-primary">Показать</button></div>
+</form>
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Загрузка врачей (%)</div>
+            <div class="card-body">
+                <canvas id="loadChart" width="100%" height="200" style="max-height: 200px;"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Статусы записей</div>
+            <div class="card-body">
+                <canvas id="statusChart" width="100%" height="150" style="max-height: 150px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">Динамика записей по дням</div>
+            <div class="card-body">
+                <canvas id="dailyChart" width="100%" height="180" style="max-height: 180px;"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Тепловая карта загруженности (процент занятых слотов) -->
+<div class="card shadow-sm mt-4 mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Тепловая карта загруженности (%) — часы × дни недели</h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered text-center align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>День недели</th>
+                        {% for hour in range(9, 21) %}
+                            <th>{{ hour }}:00</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set weekdays = ['Понедельник', 'Вторник', 'Среда', 'Четверг', 'Пятница', 'Суббота', 'Воскресенье'] %}
+                    {% for dow in range(7) %}
+                    <tr>
+                        <th class="bg-light">{{ weekdays[dow] }}</th>
+                        {% for hour in range(9, 21) %}
+                            {% set load = heatmap[dow][hour] if heatmap and heatmap[dow] else 0 %}
+                            {% set color = '#2b7a4b' if load <= 30 else ('#e6a017' if load <= 60 else '#d9534f') %}
+                            <td style="background-color: {{ color }}; color: white; font-weight: bold;">
+                                {{ load }}%
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="d-flex justify-content-center gap-3 mt-2">
+            <span><span style="background:#2b7a4b; padding:5px 10px; border-radius:5px;">&nbsp;&nbsp;</span> ≤30% (низкая)</span>
+            <span><span style="background:#e6a017; padding:5px 10px; border-radius:5px;">&nbsp;&nbsp;</span> 31–60% (средняя)</span>
+            <span><span style="background:#d9534f; padding:5px 10px; border-radius:5px;">&nbsp;&nbsp;</span> ≥61% (высокая)</span>
+        </div>
+        <p class="text-muted small mt-2">📊 Процент занятых слотов за выбранный период.</p>
+    </div>
+</div>
+
+<h3>Детальная статистика врачей</h3>
+{% if stats %}
+<div class="table-responsive">
+    <table class="table table-hover shadow-sm">
+        <thead class="table-primary">
+            <tr><th>Врач</th><th>Загрузка (%)</th><th>Ср. ожидание (дни)</th><th>Неявки (%)</th><th>Ср. длительность (мин)</th><th>Всего слотов</th><th>Занято слотов</th><th>Перегрузка</th></tr>
+        </thead>
+        <tbody>
+            {% for s in stats %}
+            <tr>
+                <td>{{ s.doctor.name }}</td>
+                <td><div class="progress" style="height:20px"><div class="progress-bar {% if s.load > 80 %}bg-danger{% elif s.load > 60 %}bg-warning{% else %}bg-success{% endif %}" style="width:{{ s.load }}%">{{ s.load }}%</div></div></td>
+                <td>{{ s.wait_days if s.wait_days else '-' }}</td>
+                <td>{{ s.no_show_rate }}%</td>
+                <td>{{ s.avg_duration if s.avg_duration else '-' }}</td>
+                <td>{{ s.total_slots }}</td>
+                <td>{{ s.booked_slots }}</td>
+                <td>{% if s.overloaded %}⚠️{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted">Нет данных за выбранный период.</p>
+{% endif %}
+
+<h4>Рекомендации</h4>
+<ul class="list-group mb-4">
+    {% for rec in recommendations %}
+    <li class="list-group-item">{{ rec }}</li>
+    {% endfor %}
+</ul>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const loadData = {{ stats|map(attribute='load')|list|tojson }};
+    const doctorNames = {{ stats|map(attribute='doctor.name')|list|tojson }};
+    if (doctorNames.length) {
+        new Chart(document.getElementById('loadChart'), { type:'bar', data:{ labels:doctorNames, datasets:[{ label:'Загрузка %', data:loadData, backgroundColor:'#0a5c8e' }] }, options:{ responsive:true, maintainAspectRatio:true, scales:{ y:{ max:100, beginAtZero:true } }, plugins:{ legend:{ position:'none' } } } });
+    } else { document.getElementById('loadChart').style.display = 'none'; }
+
+    let completed=0, scheduled=0, cancelled=0;
+    {% for s in stats %}{% for a in s.doctor.appointments %}{% if a.status == 'completed' %}completed++;{% elif a.status == 'scheduled' %}scheduled++;{% elif a.status == 'cancelled' %}cancelled++;{% endif %}{% endfor %}{% endfor %}
+    new Chart(document.getElementById('statusChart'), { type:'pie', data:{ labels:['Завершено','Запланировано','Отменено'], datasets:[{ data:[completed,scheduled,cancelled], backgroundColor:['#2b7a4b','#0a5c8e','#d9534f'] }] }, options:{ responsive:true, maintainAspectRatio:true } });
+
+    const dailyData = {{ daily_stats|default({'labels':[],'values':[]})|tojson }};
+    if (dailyData.labels.length) {
+        new Chart(document.getElementById('dailyChart'), { type:'line', data:{ labels:dailyData.labels, datasets:[{ label:'Количество записей', data:dailyData.values, borderColor:'#0a5c8e', fill:false }] }, options:{ responsive:true, maintainAspectRatio:true } });
+    } else { document.getElementById('dailyChart').style.display = 'none'; }
+</script>
 {% endblock %}

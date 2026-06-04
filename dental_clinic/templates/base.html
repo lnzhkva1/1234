@@ -8,28 +8,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <style>
-        body {
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-        main {
-            flex: 1;
-        }
-        footer {
-            margin-top: 2rem;
-        }
-    </style>
+    <style>body{display:flex;flex-direction:column;min-height:100vh;}main{flex:1;}footer{margin-top:2rem;}</style>
 </head>
 <body>
-
 <nav class="navbar navbar-expand-lg navbar-dark bg-primary sticky-top">
     <div class="container">
         <a class="navbar-brand" href="{{ url_for('main.index') }}"><i class="bi bi-hospital"></i> Дентал Сервис</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav me-auto">
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('main.about') }}">О нас</a></li>
@@ -39,8 +24,7 @@
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('main.contacts') }}">Контакты</a></li>
                 <li class="nav-item"><a class="nav-link" href="{{ url_for('main.faq') }}">FAQ</a></li>
                 {% if current_user.is_authenticated and current_user.role == 'admin' %}
-                <li class="nav-item dropdown">
-                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Админ-панель</a>
+                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Админ-панель</a>
                     <ul class="dropdown-menu">
                         <li><a class="dropdown-item" href="{{ url_for('admin.departments') }}">Отделения</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('admin.doctors') }}">Врачи</a></li>
@@ -48,6 +32,27 @@
                         <li><a class="dropdown-item" href="{{ url_for('admin.appointments') }}">Записи</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('admin.analytics') }}">Аналитика</a></li>
                         <li><a class="dropdown-item" href="{{ url_for('admin.reviews_all') }}">Отзывы (модерация)</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.role == 'head' %}
+                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Заведующему</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('head.dashboard') }}">Аналитика отделения</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('head.doctors') }}">Врачи отделения</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('head.appointments') }}">Записи</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('head.reviews') }}">Отзывы</a></li>
+                    </ul>
+                </li>
+                {% endif %}
+                {% if current_user.is_authenticated and current_user.role == 'doctor' %}
+                <li class="nav-item dropdown"><a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">Врач</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="{{ url_for('doctor.schedule') }}">Моё расписание</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('doctor.stats') }}">Моя статистика</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('doctor.stats_detailed') }}">Детальная статистика</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('doctor.today_patients') }}">Пациенты на сегодня/завтра</a></li>
+                        <li><a class="dropdown-item" href="{{ url_for('doctor.set_break') }}">Установить перерыв</a></li>
                     </ul>
                 </li>
                 {% endif %}
@@ -64,7 +69,6 @@
         </div>
     </div>
 </nav>
-
 <div class="container mt-3">
     {% with messages = get_flashed_messages(with_categories=true) %}
         {% for cat, msg in messages %}
@@ -72,17 +76,8 @@
         {% endfor %}
     {% endwith %}
 </div>
-
-<main class="container">
-    {% block content %}{% endblock %}
-</main>
-
-<footer class="mt-5 py-3 bg-light text-center text-muted">
-    <div class="container">
-        <small>&copy; 2026 Дентал Сервис. Все права защищены.</small>
-    </div>
-</footer>
-
+<main class="container">{% block content %}{% endblock %}</main>
+<footer class="mt-5 py-3 bg-light text-center text-muted"><div class="container"><small>&copy; 2026 Дентал Сервис. Все права защищены.</small></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </body>

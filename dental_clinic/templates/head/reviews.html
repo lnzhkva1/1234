@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Отзывы пациентов</h2>
+{% if reviews %}
+<div class="row">
+    {% for r in reviews %}
+    <div class="col-md-4 mb-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="text-warning">{% for i in range(r.rating) %}★{% endfor %}{% for i in range(5-r.rating) %}☆{% endfor %}</div>
+                <p>{{ r.comment }}</p>
+                <small class="text-muted">{{ r.author.full_name }}, {{ r.created_at.strftime('%d.%m.%Y') }}</small>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}<p class="text-muted">Отзывов пока нет.</p>{% endif %}
+{% endblock %}
